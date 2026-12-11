@@ -46,15 +46,17 @@ vcpkg_replace_string("${SOURCE_PATH}/src/Makefile.in" "cvtres -out:" "cvtres -ma
 
 if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_TARGET_IS_MINGW AND CURRENT_INSTALLED_DIR MATCHES " ")
     file(MAKE_DIRECTORY "${CURRENT_INSTALLED_DIR}")
-    vcpkg_make_get_shell(z_vcpkg_shell)
     find_program(Z_VCPKG_CYGPATH NAMES cygpath)
-    execute_process(
-        COMMAND "${Z_VCPKG_CYGPATH}" -d "${CURRENT_INSTALLED_DIR}"
-        OUTPUT_VARIABLE short_installed_dir
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        RESULT_VARIABLE cygpath_result
-        ERROR_QUIET
-    )
+    set(cygpath_result 1)
+    if(Z_VCPKG_CYGPATH)
+        execute_process(
+            COMMAND "${Z_VCPKG_CYGPATH}" -d "${CURRENT_INSTALLED_DIR}"
+            OUTPUT_VARIABLE short_installed_dir
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE cygpath_result
+            ERROR_QUIET
+        )
+    endif()
     if(cygpath_result EQUAL 0 AND NOT short_installed_dir MATCHES " ")
         file(TO_CMAKE_PATH "${short_installed_dir}" short_installed_dir)
         set(use_short_installed_dir TRUE)
